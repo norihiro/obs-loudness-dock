@@ -132,6 +132,11 @@ if(APPLE)
 	set(MACOSX_PLUGIN_SHORT_VERSION_STRING "1")
 	target_compile_options(${PROJECT_NAME} PRIVATE $<$<BOOL:${ENABLE_COVERAGE}>:-coverage>)
 	target_link_options(${PROJECT_NAME} PRIVATE $<$<BOOL:${ENABLE_COVERAGE}>:--coverage>)
+
+	if(ENABLE_COVERAGE)
+		target_compile_options(${PROJECT_NAME} PRIVATE -coverage)
+		target_link_options(${PROJECT_NAME} PRIVATE --coverage)
+	endif()
 endif()
 
 file(GENERATE OUTPUT .gitignore CONTENT "*\n")
