@@ -98,13 +98,12 @@ jobs:
         include:
           - obs: 28
             arch: 'universal'
-            onsdriver-obs-version: '< 32'
+            obs-onsdriver: '< 32'
           - obs: 30
             arch: 'universal'
-            onsdriver-obs-version: '< 32'
+            obs-onsdriver: '< 32'
           - obs: 32
             arch: 'universal'
-            onsdriver-obs-version: ''
     defaults:
       run:
         shell: bash
@@ -238,7 +237,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           obs-plugins: package/*.pkg
-          obs-version: ${{ matrix.onsdriver-obs-version }}
+          obs-version: ${{ matrix.obs-onsdriver }}
           first-time-log: ./logs/
 
       - name: 'Test with onsdriver'
@@ -254,20 +253,25 @@ jobs:
             logs/*
 
   windows_build:
-    runs-on: windows-2022
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - obs: 28
             arch: 'x64'
-            onsdriver-obs-version: '< 32'
+            runner: 'windows-2022'
+            obs-onsdriver: '< 32'
           - obs: 30
             arch: 'x64'
-            onsdriver-obs-version: '< 32'
+            runner: 'windows-2022'
+            obs-onsdriver: '< 32'
           - obs: 32
             arch: 'x64'
-            onsdriver-obs-version: ''
+            runner: 'windows-2022'
+          - obs: 32
+            arch: 'arm64'
+            runner: 'windows-11-arm'
     env:
       visualStudio: 'Visual Studio 17 2022'
       Configuration: 'RelWithDebInfo'
@@ -286,6 +290,7 @@ jobs:
         with:
           obs: ${{ matrix.obs }}
           qt: ${{ env.qt }}
+          arch: ${{ matrix.arch }}
 
       - name: Build plugin
         run: |
@@ -298,7 +303,7 @@ jobs:
           cmake --install build --config RelWithDebInfo --prefix "$(Resolve-Path -Path .)/release"
 
       - name: Package plugin
-        run: ci/windows/package-windows.cmd ${{ matrix.obs }}
+        run: ci/windows/package-windows.cmd ${{ matrix.obs }} ${{ matrix.arch }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -312,7 +317,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           obs-plugins: package/*.exe
-          obs-version: ${{ matrix.onsdriver-obs-version }}
+          obs-version: ${{ matrix.obs-onsdriver }}
           first-time-log: ./logs/
 
       - name: 'Test with onsdriver'
