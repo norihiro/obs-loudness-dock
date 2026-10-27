@@ -33,6 +33,8 @@ jobs:
             ubuntu: 'ubuntu-24.04'
           - obs: 32
             ubuntu: 'ubuntu-24.04'
+          - obs: 33
+            ubuntu: 'ubuntu-26.04'
     defaults:
       run:
         shell: bash
@@ -44,7 +46,7 @@ jobs:
 
       - name: Download obs-studio development environment
         id: obsdeps
-        uses: norihiro/obs-studio-devel-action@v2
+        uses: norihiro/obs-studio-devel-action@v3
         with:
           obs: ${{ matrix.obs }}
           verbose: true
@@ -104,6 +106,9 @@ jobs:
             obs-onsdriver: '< 32'
           - obs: 32
             arch: 'universal'
+            obs-onsdriver: '< 33'
+          - obs: 33
+            arch: 'universal'
     defaults:
       run:
         shell: bash
@@ -153,7 +158,7 @@ jobs:
 
       - name: Download obs-studio development environment
         id: obsdeps
-        uses: norihiro/obs-studio-devel-action@v2
+        uses: norihiro/obs-studio-devel-action@v3
         with:
           arch: ${{ matrix.arch }}
           obs: ${{ matrix.obs }}
@@ -272,8 +277,13 @@ jobs:
           - obs: 32
             arch: 'arm64'
             runner: 'windows-11-arm'
+          - obs: 33
+            arch: 'x64'
+            runner: 'windows-2025-vs2026'
+          - obs: 33
+            arch: 'arm64'
+            runner: 'windows-11-arm'
     env:
-      visualStudio: 'Visual Studio 17 2022'
       Configuration: 'RelWithDebInfo'
     defaults:
       run:
@@ -286,7 +296,7 @@ jobs:
 
       - name: Download obs-studio
         id: obsdeps
-        uses: norihiro/obs-studio-devel-action@v2
+        uses: norihiro/obs-studio-devel-action@v3
         with:
           obs: ${{ matrix.obs }}
           qt: ${{ env.qt }}
@@ -294,11 +304,7 @@ jobs:
 
       - name: Build plugin
         run: |
-          $CmakeArgs = @(
-            '-G', "${{ env.visualStudio }}"
-            '-DCMAKE_SYSTEM_VERSION=10.0.18363.657'
-          )
-          cmake -S . -B build ${{ steps.obsdeps.outputs.PLUGIN_CMAKE_OPTIONS_PS }} @CmakeArgs
+          cmake -S . -B build ${{ steps.obsdeps.outputs.PLUGIN_CMAKE_OPTIONS_PS }}
           cmake --build build --config RelWithDebInfo -j 4
           cmake --install build --config RelWithDebInfo --prefix "$(Resolve-Path -Path .)/release"
 
