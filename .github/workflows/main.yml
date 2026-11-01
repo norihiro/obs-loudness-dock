@@ -98,12 +98,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - obs: 28
-            arch: 'universal'
-            obs-onsdriver: '< 32'
-          - obs: 30
-            arch: 'universal'
-            obs-onsdriver: '< 32'
           - obs: 32
             arch: 'universal'
             obs-onsdriver: '< 33'
