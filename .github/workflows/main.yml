@@ -242,8 +242,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           obs-plugins: package/*.pkg
-          obs-version: ${{ matrix.obs-onsdriver }}
           first-time-log: ./logs/
+          obs-version: ${{ matrix.obs-onsdriver }}
 
       - name: 'Test with onsdriver'
         run: |
@@ -274,9 +274,11 @@ jobs:
           - obs: 32
             arch: 'x64'
             runner: 'windows-2022'
+            obs-onsdriver: '< 33'
           - obs: 32
             arch: 'arm64'
             runner: 'windows-11-arm'
+            obs-onsdriver: '< 33'
           - obs: 33
             arch: 'x64'
             runner: 'windows-2025-vs2026'
@@ -323,8 +325,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           obs-plugins: package/*.exe
-          obs-version: ${{ matrix.obs-onsdriver }}
           first-time-log: ./logs/
+          obs-version: ${{ matrix.obs-onsdriver }}
 
       - name: 'Test with onsdriver'
         run: |
