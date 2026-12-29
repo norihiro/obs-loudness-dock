@@ -40,7 +40,7 @@ configure_file(
 	plugin-macros.generated.h
 )
 
-set(PLUGIN_SOURCES
+add_library(${PROJECT_NAME} MODULE
 	src/plugin-main.c
 	src/loudness.c
 	src/loudness-dock.cpp
@@ -51,10 +51,16 @@ set(PLUGIN_SOURCES
 )
 
 if(NOT PC_LIBEBUR128_FOUND)
-	set(PLUGIN_SOURCES ${PLUGIN_SOURCES} deps/libebur128/ebur128/ebur128.c)
+	target_sources(${PROJECT_NAME} PRIVATE
+		deps/libebur128/ebur128/ebur128.c
+	)
+	if(MSVC AND CMAKE_GENERATOR_PLATFORM MATCHES "^(ARM64|arm64)$")
+		set_source_files_properties(
+			deps/libebur128/ebur128/ebur128.c
+			PROPERTIES COMPILE_OPTIONS "/std:clatest"
+		)
+	endif()
 endif()
-
-add_library(${PROJECT_NAME} MODULE ${PLUGIN_SOURCES})
 
 target_link_libraries(${PROJECT_NAME}
 	OBS::libobs
@@ -106,6 +112,13 @@ if(OS_WINDOWS)
 	target_link_libraries(${PROJECT_NAME} OBS::w32-pthreads)
 
 	set(LICENSE_DESTINATION "${PROJECT_NAME}/data")
+
+	set(DLL_DESCRIPTION "built against OBS Studio ${libobs_VERSION}")
+	configure_file(
+		src/version-windows.rc.in
+		version-windows.rc
+	)
+	target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/version-windows.rc)
 endif()
 
 if(OS_LINUX)
@@ -121,7 +134,7 @@ if(OS_LINUX)
 	endif()
 endif()
 
-if(APPLE)
+if(OS_MACOS)
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fvisibility=default")
 
 	set(LICENSE_DESTINATION "${PROJECT_NAME}.plugin/Contents/Resources")
@@ -132,6 +145,11 @@ if(APPLE)
 	set(MACOSX_PLUGIN_SHORT_VERSION_STRING "1")
 	target_compile_options(${PROJECT_NAME} PRIVATE $<$<BOOL:${ENABLE_COVERAGE}>:-coverage>)
 	target_link_options(${PROJECT_NAME} PRIVATE $<$<BOOL:${ENABLE_COVERAGE}>:--coverage>)
+
+	if(ENABLE_COVERAGE)
+		target_compile_options(${PROJECT_NAME} PRIVATE -coverage)
+		target_link_options(${PROJECT_NAME} PRIVATE --coverage)
+	endif()
 endif()
 
 file(GENERATE OUTPUT .gitignore CONTENT "*\n")
