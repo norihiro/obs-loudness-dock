@@ -54,6 +54,12 @@ if(NOT PC_LIBEBUR128_FOUND)
 	target_sources(${PROJECT_NAME} PRIVATE
 		deps/libebur128/ebur128/ebur128.c
 	)
+	if(MSVC AND CMAKE_GENERATOR_PLATFORM MATCHES "^(ARM64|arm64)$")
+		set_source_files_properties(
+			deps/libebur128/ebur128/ebur128.c
+			PROPERTIES COMPILE_OPTIONS "/std:clatest"
+		)
+	endif()
 endif()
 
 target_link_libraries(${PROJECT_NAME}
