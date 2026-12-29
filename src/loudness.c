@@ -42,6 +42,11 @@ struct loudness
 void audio_cb(void *param, size_t mix_idx, struct audio_data *data);
 void *process_thread(void *param);
 
+static double mul_to_db_dbl(const double mul)
+{
+	return (mul == 0.0) ? -INFINITY : (20.0 * log10(mul));
+}
+
 static bool init_state(loudness_t *loudness)
 {
 	struct obs_audio_info oai;
@@ -134,7 +139,7 @@ void loudness_get(loudness_t *loudness, double results[5], uint32_t flags)
 					peak = peak_ch;
 			}
 		}
-		results[4] = (float)obs_mul_to_db(peak);
+		results[4] = mul_to_db_dbl(peak);
 	}
 
 	pthread_mutex_unlock(&loudness->mutex);
