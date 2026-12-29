@@ -713,6 +713,7 @@ void LoudnessDock::on_frontend_event(enum obs_frontend_event event)
 	}
 	else if (event == OBS_FRONTEND_EVENT_RECORDING_STOPPING) {
 		next_state &= ~loudness_dock_config_s::trigger_recording;
+		recording_paused = false;
 		recording_updated = true;
 	}
 	else if (event == OBS_FRONTEND_EVENT_RECORDING_UNPAUSED) {
